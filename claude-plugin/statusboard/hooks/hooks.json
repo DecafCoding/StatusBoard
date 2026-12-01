@@ -1,0 +1,100 @@
+{
+  "description": "SessionEnd runs sync with no retries so exit stays fast; the others run in the background and retry for about 30 s, which covers a board restart.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/statusboard-hook.sh\" --retry 6 --retry-delay 3 --retry-connrefused",
+            "timeout": 60,
+            "async": true
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/statusboard-hook.sh\" --retry 6 --retry-delay 3 --retry-connrefused",
+            "timeout": 60,
+            "async": true
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/statusboard-hook.sh\" --retry 6 --retry-delay 3 --retry-connrefused",
+            "timeout": 60,
+            "async": true
+          }
+        ]
+      }
+    ],
+    "Notification": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/statusboard-hook.sh\" --retry 6 --retry-delay 3 --retry-connrefused",
+            "timeout": 60,
+            "async": true
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/statusboard-hook.sh\" --retry 6 --retry-delay 3 --retry-connrefused",
+            "timeout": 60,
+            "async": true
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/statusboard-hook.sh\" --retry 6 --retry-delay 3 --retry-connrefused",
+            "timeout": 60,
+            "async": true
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/statusboard-hook.sh\" --retry 6 --retry-delay 3 --retry-connrefused",
+            "timeout": 60,
+            "async": true
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/statusboard-hook.sh\"",
+            "timeout": 3
+          }
+        ]
+      }
+    ]
+  }
+}

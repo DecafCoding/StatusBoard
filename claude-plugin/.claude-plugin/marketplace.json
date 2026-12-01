@@ -1,0 +1,11 @@
+{
+  "name": "statusboard",
+  "owner": { "name": "StatusBoard" },
+  "plugins": [
+    {
+      "name": "statusboard",
+      "source": "./statusboard",
+      "description": "Sends Claude Code session events to the StatusBoard display."
+    }
+  ]
+}
