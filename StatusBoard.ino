@@ -11,7 +11,8 @@
 //
 // Touch:
 //   Tap a row, then "Hide", to hide it. A hidden row comes back by itself when its state changes.
-//   Tap the empty area below the rows to see hidden sessions; tap one to show it again.
+//   Tap the empty area below the rows to see hidden sessions; tap one to show it again, or "Clear" to delete them all.
+//   Hidden sessions are also deleted when the board restarts.
 //   Tap the header bar to step the backlight brightness (100 / 60 / 30 / 10 %); the level is saved.
 //   Hold the header bar for 3 seconds to forget the saved Wi-Fi login and restart into setup.
 //   Hold anywhere else for 5 seconds to flip the colors and the touch direction; the choice is saved.
@@ -219,7 +220,12 @@ void loadSessions() {
   DeserializationError err = deserializeJson(doc, f);
   f.close();
   if (err) return;
+  // Hidden sessions are dropped at boot; the next save removes them from flash too.
   for (JsonObject o : doc.as<JsonArray>()) {
+    if (o["hidden"] | false) {
+      needSave = true;
+      continue;
+    }
     sessions.push_back({o["id"].as<String>(), o["host"].as<String>(), o["project"].as<String>(),
                         (State)o["state"].as<int>(), o["since"].as<uint32_t>(), o["lastT"].as<uint64_t>(),
                         o["hidden"] | false});
@@ -439,7 +445,8 @@ const Rect UNHIDE_BOX = {40, 20, 400, 240};
 const int UNHIDE_ROWS = 4;
 const int UNHIDE_ROW_Y = UNHIDE_BOX.y + 40;
 const int UNHIDE_ROW_H = 34;
-const Rect CLOSE_BTN = {UNHIDE_BOX.x + 130, UNHIDE_BOX.y + UNHIDE_BOX.h - 48, 140, 38};
+const Rect CLOSE_BTN = {UNHIDE_BOX.x + 40, UNHIDE_BOX.y + UNHIDE_BOX.h - 48, 140, 38};
+const Rect CLEAR_BTN = {UNHIDE_BOX.x + 220, UNHIDE_BOX.y + UNHIDE_BOX.h - 48, 140, 38};  // deletes all hidden
 
 Rect unhideRow(int i) { return {UNHIDE_BOX.x + 10, UNHIDE_ROW_Y + i * UNHIDE_ROW_H, UNHIDE_BOX.w - 20, UNHIDE_ROW_H - 4}; }
 
@@ -466,6 +473,14 @@ void drawUnhideList() {
     modalIds.push_back(s.id);
   }
   drawButton(CLOSE_BTN, "Close", RGB565_LIGHTGREY, RGB565_BLACK);
+  if (!hidden.empty()) drawButton(CLEAR_BTN, "Clear", RGB565_RED, RGB565_WHITE);
+}
+
+// Deletes all hidden sessions. One that sends a new event comes back as a new row.
+void clearHidden() {
+  sessions.erase(std::remove_if(sessions.begin(), sessions.end(), [](const Session &s) { return s.hidden; }),
+                 sessions.end());
+  markChanged();
 }
 
 void openModal(Modal m, const String &id = "") {
@@ -521,7 +536,12 @@ void onTap(int x, int y) {
         return;
       }
     }
-    if (CLOSE_BTN.hit(x, y) || !UNHIDE_BOX.hit(x, y)) closeModal();
+    if (!modalIds.empty() && CLEAR_BTN.hit(x, y)) {
+      clearHidden();
+      closeModal();
+    } else if (CLOSE_BTN.hit(x, y) || !UNHIDE_BOX.hit(x, y)) {
+      closeModal();
+    }
   } else {
     std::vector<Session *> visible = sessionsWhere(false);
     int row = (y - HEADER_H) / ROW_H;
